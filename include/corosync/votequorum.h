@@ -60,8 +60,17 @@ typedef uint64_t votequorum_handle_t;
 
 #define VOTEQUORUM_QDEVICE_NODEID                0
 #define VOTEQUORUM_QDEVICE_MAX_NAME_LEN          255
+/*
+ * VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT and VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT
+ * are kept for compatibility only and are no longer used. Instead currently
+ * configured token_timeout (runtime.config.totem.token) and
+ * token_timeout * VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT_MULTIPLIER are used.
+ * TODO: Remove in 4.x
+ */
 #define VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT       10000
 #define VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT  30000
+
+#define VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT_MULTIPLIER  3
 
 #define VOTEQUORUM_NODESTATE_MEMBER              1
 #define VOTEQUORUM_NODESTATE_DEAD                2

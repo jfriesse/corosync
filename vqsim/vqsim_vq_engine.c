@@ -40,7 +40,7 @@ static void *fake_conn = (void*)1;
 static cs_error_t last_lib_error;
 static struct memb_ring_id current_ring_id;
 static int qdevice_registered;
-static unsigned int qdevice_timeout = VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT;
+static unsigned int qdevice_timeout;
 
 /* 'Keep the compiler happy' time */
 char *get_run_dir(void);
@@ -432,6 +432,7 @@ int fork_new_instance(int nodeid, int *vq_sock, pid_t *childpid)
 {
 	int pipes[2];
 	pid_t pid;
+	cs_error_t err;
 
 	if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_NONBLOCK, 0, pipes)) {
 		return -1;
@@ -456,7 +457,8 @@ int fork_new_instance(int nodeid, int *vq_sock, pid_t *childpid)
 	poll_loop = qb_loop_create();
 
 	if (icmap_get_uint32("quorum.device.timeout", &qdevice_timeout) != CS_OK) {
-		qdevice_timeout = VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT;
+		err = icmap_get_uint32("runtime.config.totem.token", &qdevice_timeout);
+		assert(err == CS_OK);
 	}
 
 	set_local_node_pos(&corosync_api);

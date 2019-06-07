@@ -38,6 +38,12 @@
 #include <corosync/mar_gen.h>
 #define VOTEQUORUM_QDEVICE_NODEID              0
 #define VOTEQUORUM_QDEVICE_MAX_NAME_LEN      255
+/*
+ * VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT
+ * is kept for compatibility only and is no longer used. Instead currently
+ * configured token_timeout (runtime.config.totem.token) is used.
+ * TODO: Remove in 4.x
+ */
 #define VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT 10000
 
 /**

@@ -70,8 +70,8 @@ static struct corosync_api_v1 *corosync_api;
 
 static char qdevice_name[VOTEQUORUM_QDEVICE_MAX_NAME_LEN];
 static struct cluster_node *qdevice = NULL;
-static unsigned int qdevice_timeout = VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT;
-static unsigned int qdevice_sync_timeout = VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT;
+static unsigned int qdevice_timeout;
+static unsigned int qdevice_sync_timeout;
 static uint8_t qdevice_can_operate = 1;
 static void *qdevice_reg_conn = NULL;
 static uint8_t qdevice_master_wins = 0;
@@ -1210,6 +1210,7 @@ static int votequorum_qdevice_is_configured(uint32_t *qdevice_votes)
 {
 	char *qdevice_model = NULL;
 	int ret = 0;
+	cs_error_t err;
 
 	ENTER();
 
@@ -1219,11 +1220,29 @@ static int votequorum_qdevice_is_configured(uint32_t *qdevice_votes)
 				*qdevice_votes = -1;
 			}
 			if (icmap_get_uint32("quorum.device.timeout", &qdevice_timeout) != CS_OK) {
-				qdevice_timeout = VOTEQUORUM_QDEVICE_DEFAULT_TIMEOUT;
+				err = icmap_get_uint32("runtime.config.totem.token", &qdevice_timeout);
+				/*
+				 * runtime.config.totem.token is always defined so assert is adequate
+				 */
+				assert(err == CS_OK);
+
+				qdevice_timeout *= 2;
 			}
 			if (icmap_get_uint32("quorum.device.sync_timeout", &qdevice_sync_timeout) != CS_OK) {
-				qdevice_sync_timeout = VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT;
+				err = icmap_get_uint32("runtime.config.totem.token", &qdevice_sync_timeout);
+				assert(err == CS_OK);
+
+				qdevice_sync_timeout *= VOTEQUORUM_QDEVICE_DEFAULT_SYNC_TIMEOUT_MULTIPLIER;
 			}
+
+			/*
+			 * Store computed timeout values back to runtime config part of icmap
+			 */
+			err = icmap_set_uint32("runtime.config.quorum.device.timeout", qdevice_timeout);
+			assert(err == CS_OK);
+			err = icmap_set_uint32("runtime.config.quorum.device.sync_timeout", qdevice_sync_timeout);
+			assert(err == CS_OK);
+
 			update_qdevice_can_operate(1);
 			ret = 1;
 		}
